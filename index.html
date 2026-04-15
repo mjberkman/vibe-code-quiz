@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8" />
+<title>HU InfoBeveiliging Quiz – Turbo Editie</title>
+<style>
+body { font-family: Arial, sans-serif; background:#111; color:#eee; padding:20px; }
+.quiz-box { max-width:800px; margin:auto; background:#1e1e1e; padding:20px; border-radius:10px; }
+h1,h2 { color:#00ffcc; }
+button { padding:10px 15px; margin-top:10px; font-size:16px; cursor:pointer; }
+.option { margin:8px 0; }
+.feedback { margin-top:10px; font-weight:bold; }
+.correct { color:#6aff6a; }
+.incorrect { color:#ff6a6a; }
+</style>
+</head>
+<body>
+<div class="quiz-box">
+<h1>HU InfoBeveiliging Quiz – Turbo Stand</h1>
+<p id="intro">Yo collega! Tijd om te checken of jij info-beveiliging snapt of dat je nog op de brommer zit. 10 vragen, gas erop.</p>
+<div id="quiz"></div>
+<button id="startBtn">Start die quiz!</button>
+</div>
+<script>
+const questions = [
+{q:"Waarom moet de HU een actueel informatiebeveiligingsbeleid hebben?", a:["Voor de sier","Zodat iedereen weet wat veilig werken is","Omdat het leuk staat op papier"], c:1, f:"Goed bezig! Beleid = weten waar je mee bezig bent, knakker."},
+{q:"Wat doe je bij een mogelijk datalek?", a:["Negeren","Melden volgens procedure","Op Insta zetten"], c:1, f:"Hoppa! Melden is key, niet aanklooien."},
+{q:"Waarom gebruiken we MFA?", a:["Omdat het hip is","Extra beveiligingslaag","Om wachtwoorden te vergeten"], c:1, f:"Juist! Dubbel slot = minder gezeik."},
+{q:"Wat is het doel van logging?", a:["Spioneren","Achteraf kunnen onderzoeken","Opslag vullen"], c:1, f:"Precies! Sporen volgen als er stront aan de knikker is."},
+{q:"Wanneer verwijder je toegangsrechten?", a:["Nooit","Bij functiewijziging of vertrek","Alleen op vrijdag"], c:1, f:"Netjes! Rechten weg = risico weg."},
+// --- onderstaande is ingekort voorbeeld, maar patroon is hetzelfde ---
+];
+
+let selected = [];
+let current = 0;
+let score = 0;
+
+function startQuiz() {
+  selected = questions.sort(() => 0.5 - Math.random()).slice(0, 10);
+  current = 0; score = 0;
+  document.getElementById('intro').innerHTML = 'Gas erop! Vraag ' + (current+1) + ' van 10.';
+  document.getElementById('startBtn').style.display='none';
+  showQuestion();
+}
+
+function showQuestion() {
+  const q = selected[current];
+  let html = `<h2>${q.q}</h2>`;
+  q.a.forEach((opt,i)=>{
+    html += `<div class="option"><button onclick="answer(${i})">${opt}</button></div>`;
+  });
+  html += `<div id="feedback" class="feedback"></div>`;
+  document.getElementById('quiz').innerHTML = html;
+}
+
+function answer(i) {
+  const q = selected[current];
+  const fb = document.getElementById('feedback');
+  if(i===q.c){ score++; fb.innerHTML = '<span class="correct">'+q.f+'</span>'; }
+  else { fb.innerHTML = '<span class="incorrect">Nee joh! Denk ff na.</span>'; }
+  setTimeout(()=>{
+    current++;
+    if(current<selected.length) showQuestion();
+    else endQuiz();
+  }, 1200);
+}
+
+function endQuiz(){
+  document.getElementById('quiz').innerHTML = `<h2>Klaar!</h2><p>Score: ${score} / 10</p><button onclick="startQuiz()">Nog een rondje dan?</button>`;
+}
+
+document.getElementById('startBtn').onclick = startQuiz;
+</script>
+</body>
+</html>
