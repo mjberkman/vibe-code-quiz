@@ -2,74 +2,146 @@
 <html lang="nl">
 <head>
 <meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>HU InfoBeveiliging Quiz – Turbo Editie</title>
 <style>
-body { font-family: Arial, sans-serif; background:#111; color:#eee; padding:20px; }
-.quiz-box { max-width:800px; margin:auto; background:#1e1e1e; padding:20px; border-radius:10px; }
-h1,h2 { color:#00ffcc; }
-button { padding:10px 15px; margin-top:10px; font-size:16px; cursor:pointer; }
-.option { margin:8px 0; }
-.feedback { margin-top:10px; font-weight:bold; }
-.correct { color:#6aff6a; }
-.incorrect { color:#ff6a6a; }
+:root{ --neon:#47ff7a; --boom:#ffea00; --dark:#0b0b0b; }
+*{ box-sizing:border-box }
+body{
+ background:radial-gradient(circle at top,#1a2f1a,#0b0b0b);
+ color:#eaffea; font-family:Impact, Arial, sans-serif; margin:0; padding:20px;
+}
+.quiz-box{
+ max-width:980px; margin:auto; background:rgba(0,0,0,0.6);
+ border:4px solid var(--neon); border-radius:14px; padding:20px;
+ box-shadow:0 0 40px rgba(71,255,122,.35);
+ position:relative; overflow:hidden;
+}
+header{ display:flex; gap:16px; align-items:center }
+.hero{ flex:1 }
+.hero h1{ margin:.2em 0; color:var(--neon); letter-spacing:1px }
+.tag{ font-size:14px; opacity:.9 }
+.manta{ width:100%; max-width:420px }
+.progress{ margin:14px 0; background:#222; border:2px solid var(--neon); border-radius:8px; }
+#progressBar{ height:14px; width:0%; background:linear-gradient(90deg,var(--neon),var(--boom)); border-radius:6px }
+button{
+ background:#111; color:#eaffea; border:2px solid var(--neon);
+ border-radius:8px; padding:10px 14px; cursor:pointer; font-size:16px;
+}
+button:hover{ background:#1b1b1b }
+.option{ margin:10px 0 }
+.feedback{ margin-top:10px; font-size:18px }
+.correct{ color:#6aff6a }
+.incorrect{ color:#ff6a6a }
+.explode{ animation:boom .6s ease-out }
+@keyframes boom{ 0%{transform:scale(1)} 50%{transform:scale(1.06); filter:brightness(1.6)} 100%{transform:scale(1)} }
+.snackbar{ position:absolute; bottom:8px; right:8px; font-size:22px; opacity:.9 }
+.footer{ opacity:.8; font-size:13px; margin-top:10px }
+.badge{ display:inline-block; padding:6px 10px; border:2px dashed var(--boom); border-radius:8px; margin-top:6px }
 </style>
 </head>
 <body>
-<div class="quiz-box">
-<h1>HU InfoBeveiliging Quiz – Turbo Stand</h1>
-<p id="intro">Yo collega! Tijd om te checken of jij info-beveiliging snapt of dat je nog op de brommer zit. 10 vragen, gas erop.</p>
+<div class="quiz-box" id="box">
+<header>
+  <div class="hero">
+    <h1>HU InfoBeveiliging – TURBO</h1>
+    <div class="tag">Snackkotproof kennis • SURF‑normenkader vibes • Geen gezeik</div>
+  </div>
+  <!-- Originele SVG, geïnspireerd – geen filmassets -->
+  <svg class="manta" viewBox="0 0 600 200" aria-label="Groene sportauto illustratie">
+    <rect x="20" y="110" width="560" height="40" rx="18" fill="#2aff6a" />
+    <path d="M80,110 L160,70 H420 L520,110 Z" fill="#47ff7a"/>
+    <circle cx="170" cy="150" r="28" fill="#111" stroke="#47ff7a" stroke-width="6"/>
+    <circle cx="430" cy="150" r="28" fill="#111" stroke="#47ff7a" stroke-width="6"/>
+  </svg>
+</header>
+<p id="intro">Yo collega! Start de quiz en rij deze info‑beveiliging netjes binnen. 10 vragen, gas erop.</p>
+<div class="progress"><div id="progressBar"></div></div>
 <div id="quiz"></div>
-<button id="startBtn">Start die quiz!</button>
+<button id="startBtn">▶ Start die quiz</button>
+<div class="snackbar">🍟 🥫 💥</div>
+<div class="footer">HU • Quiz is educatief en bedoeld voor bewustwording.</div>
 </div>
 <script>
-const questions = [
-{q:"Waarom moet de HU een actueel informatiebeveiligingsbeleid hebben?", a:["Voor de sier","Zodat iedereen weet wat veilig werken is","Omdat het leuk staat op papier"], c:1, f:"Goed bezig! Beleid = weten waar je mee bezig bent, knakker."},
-{q:"Wat doe je bij een mogelijk datalek?", a:["Negeren","Melden volgens procedure","Op Insta zetten"], c:1, f:"Hoppa! Melden is key, niet aanklooien."},
-{q:"Waarom gebruiken we MFA?", a:["Omdat het hip is","Extra beveiligingslaag","Om wachtwoorden te vergeten"], c:1, f:"Juist! Dubbel slot = minder gezeik."},
-{q:"Wat is het doel van logging?", a:["Spioneren","Achteraf kunnen onderzoeken","Opslag vullen"], c:1, f:"Precies! Sporen volgen als er stront aan de knikker is."},
-{q:"Wanneer verwijder je toegangsrechten?", a:["Nooit","Bij functiewijziging of vertrek","Alleen op vrijdag"], c:1, f:"Netjes! Rechten weg = risico weg."},
-// --- onderstaande is ingekort voorbeeld, maar patroon is hetzelfde ---
+const goodFB=["Hoppa! Frikandel XXL verdiend.","Strakker dan vers asfalt.","Beveiligingsbaas alert! 💥","Netjes gekeurd, maat."];
+const badFB=["Slappe kroket dit.","Nog ff warmdraaien.","Dit lag naast het fust.","Bijna goed, maar niet genoeg."];
+
+const questions=[
+{q:"Waarom heeft HU een actueel informatiebeveiligingsbeleid?",a:["Voor de sier","Zodat iedereen veilig werkt","Omdat het leuk staat"],c:1},
+{q:"Hoe vaak wordt het beleid beoordeeld?",a:["Nooit","Jaarlijks of bij grote wijziging","Elke tien jaar"],c:1},
+{q:"Wie heeft verantwoordelijkheden voor IB vastgelegd?",a:["Niemand","De directie","De stagiair"],c:1},
+{q:"Wat is het doel van een risicoanalyse?",a:["Papier vullen","Risico’s en maatregelen bepalen","Alleen hackers pesten"],c:1},
+{q:"Wat doe je met restrisico’s?",a:["Negeren","Onderbouwen en accepteren","Tweeten"],c:1},
+{q:"Wanneer krijgt personeel IB‑training?",a:["Nooit","Bij start en jaarlijks","Alleen bij incident"],c:1},
+{q:"Wat doe je bij een mogelijk datalek?",a:["Niks","Melden volgens procedure","Wachten"],c:1},
+{q:"Incidentenbeheer is…",a:["Ad hoc","Procesmatig","Onnodig"],c:1},
+{q:"Waarom classificeren we incidenten?",a:["Voor chaos","Urgentie en impact","Voor administratie"],c:1},
+{q:"Wat is een vaste werkwijze bij incidenten?",a:["Improviseren","Vast format","Alleen bellen"],c:1},
+{q:"Wat hoort bij wijzigingsbeheer?",a:["Niets testen","Testen vóór productie","Direct live"],c:1},
+{q:"Wanneer voer je grote wijzigingen uit?",a:["Altijd","Binnen servicevensters","Wanneer je wilt"],c:1},
+{q:"Waarom documenteer je na wijzigingen?",a:["Vergeten","Configuratie bijhouden","Voor de lol"],c:1},
+{q:"Wat is continuïteitsbeheer?",a:["Stilstand","Beschikbaarheid borgen","Opschonen"],c:1},
+{q:"Single points of failure zijn…",a:["Onbelangrijk","Bekend en gemitigeerd","Geheim"],c:1},
+{q:"Back‑ups maak je op basis van…",a:["Toeval","RPO/RTO","Vrijdagmiddag"],c:1},
+{q:"Waar bewaar je back‑ups?",a:["Zelfde ruimte","Beveiligd off‑site","Op laptop"],c:1},
+{q:"Waarom geheimhoudingsovereenkomsten?",a:["Voor show","Bescherming info","Administratie"],c:1},
+{q:"Wanneer is een VOG vereist?",a:["Altijd","Bij midden/hoog risico","Nooit"],c:1},
+{q:"Fysieke beveiliging beschermt tegen…",a:["Regen","Onbevoegde toegang","Stroom"],c:1},
+{q:"Gedeelde accounts zijn…",a:["Handig","Niet toegestaan","Verplicht"],c:1},
+{q:"Wat betekent least privilege?",a:["Alles kunnen","Minimale rechten","Vrije keuze"],c:1},
+{q:"Wanneer trek je rechten in?",a:["Nooit","Bij functiewijziging/vertrek","Maandelijks"],c:1},
+{q:"Wat hoort bij MFA?",a:["Één factor","Meerdere factoren","Geen wachtwoord"],c:1},
+{q:"Waarom maandelijkse rechtencontrole?",a:["Voor drukte","Fouten opsporen","Leuk werk"],c:1},
+{q:"Kwetsbaarhedenbeheer omvat…",a:["Niets","Patching en testen","Alleen AV"],c:1},
+{q:"Hoe vaak een pentest?",a:["Nooit","Minstens jaarlijks","Elke week"],c:1},
+{q:"Wat doet IDS/IPS?",a:["Negeert verkeer","Detecteert aanvallen","Maakt logs"],c:1},
+{q:"Onnodige services…",a:["Laat je aan","Schakel je uit","Verberg je"],c:1},
+{q:"Data‑encryptie ‘in rust’ betekent…",a:["Tijdens transport","Opgeslagen data","Back‑ups"],c:1},
+{q:"Transportencryptie gebruikt…",a:["HTTP","TLS 1.2+","FTP"],c:1},
+{q:"Waarom secure erase?",a:["Opschonen","Data niet herstelbaar","Snelheid"],c:1},
+{q:"Sterke authenticatie verplicht bij…",a:["SSO ongeacht","Onvertrouwd netwerk","Altijd"],c:1},
+{q:"Geldigheid sleutels is max…",a:["5 jaar","2 jaar","10 jaar"],c:1},
+{q:"Wat loggen we?",a:["Niets","Activiteiten en pogingen","Alleen fouten"],c:1},
+{q:"Waarom logs beschermen?",a:["Privacy","Tegen vervalsing","Opslag"],c:1},
+{q:"Referentietijdbron zorgt voor…",a:["Synchronisatie","Back‑ups","Encryptie"],c:1},
+{q:"Logbewaartermijn is…",a:[">5 jaar","3–12 maanden","Onbeperkt"],c:1},
+{q:"Waarom meld je datalekken tijdig?",a:["Moet","Wet & beperking schade","Nieuwtje"],c:1},
+{q:"Wat documenteer je bij incidenten?",a:["Niets","Alle stappen","Alleen oorzaak"],c:1},
+{q:"Monitoring doet wat?",a:["Wacht","Signaleert drempels","Slaapt"],c:1},
+{q:"Waarom scheiden privé/zakelijk op devices?",a:["Gemak","Databescherming","Mode"],c:1},
+{q:"Wat hoort bij mobiele apparatenbeleid?",a:["Geen unlock","Toetsvergrendeling","Open wifi"],c:1},
+{q:"Wat is het doel van rapportages?",a:["Decoratie","Inzicht en verantwoording","Marketing"],c:1},
+{q:"Waarom jaarlijks bijscholen?",a:["Vergeten","Bewustzijn actueel","Moetje"],c:1},
+{q:"Wat is end‑to‑end encryptie?",a:["Server‑only","Van bron tot bestemming","Back‑up"],c:1},
+{q:"Waarom CAB bij grote changes?",a:["Gezelschap","Impactbeoordeling","Traditie"],c:1}
 ];
 
-let selected = [];
-let current = 0;
-let score = 0;
+let selected=[], current=0, score=0;
+const box=document.getElementById('box');
 
-function startQuiz() {
-  selected = questions.sort(() => 0.5 - Math.random()).slice(0, 10);
-  current = 0; score = 0;
-  document.getElementById('intro').innerHTML = 'Gas erop! Vraag ' + (current+1) + ' van 10.';
-  document.getElementById('startBtn').style.display='none';
-  showQuestion();
+function pick10(){ return [...questions].sort(()=>.5-Math.random()).slice(0,10); }
+function start(){ selected=pick10(); current=0; score=0; document.getElementById('startBtn').style.display='none'; render(); }
+function render(){
+ const q=selected[current];
+ document.getElementById('progressBar').style.width=((current)/10*100)+'%';
+ let h=`<h2>Vraag ${current+1}/10</h2><h3>${q.q}</h3>`;
+ q.a.forEach((o,i)=> h+=`<div class="option"><button onclick="ans(${i})">${o}</button></div>`);
+ h+=`<div id="fb" class="feedback"></div>`;
+ document.getElementById('quiz').innerHTML=h;
 }
-
-function showQuestion() {
-  const q = selected[current];
-  let html = `<h2>${q.q}</h2>`;
-  q.a.forEach((opt,i)=>{
-    html += `<div class="option"><button onclick="answer(${i})">${opt}</button></div>`;
-  });
-  html += `<div id="feedback" class="feedback"></div>`;
-  document.getElementById('quiz').innerHTML = html;
+function ans(i){
+ const q=selected[current]; const fb=document.getElementById('fb');
+ if(i===q.c){ score++; fb.innerHTML=`<span class="correct">${goodFB[Math.floor(Math.random()*goodFB.length)]}</span>`; box.classList.add('explode'); }
+ else{ fb.innerHTML=`<span class="incorrect">${badFB[Math.floor(Math.random()*badFB.length)]}</span>`; }
+ setTimeout(()=>{ box.classList.remove('explode'); current++; if(current<10) render(); else end(); },900);
 }
+function end(){
+ document.getElementById('progressBar').style.width='100%';
+ let titel= score<=3?"Snackkot‑stage nodig":score<=6?"Brommer met open uitlaat":score<=8?"Manta‑waardig":"INFOBEVEILIGINGSBAAS";
+ document.getElementById('quiz').innerHTML=`<h2>🏁 Klaar dan!</h2><p>Score: <strong>${score}/10</strong></p><div class="badge">${titel}</div><p></p><button onclick="start()">🔄 Nog een rondje</button>`;
+ }
 
-function answer(i) {
-  const q = selected[current];
-  const fb = document.getElementById('feedback');
-  if(i===q.c){ score++; fb.innerHTML = '<span class="correct">'+q.f+'</span>'; }
-  else { fb.innerHTML = '<span class="incorrect">Nee joh! Denk ff na.</span>'; }
-  setTimeout(()=>{
-    current++;
-    if(current<selected.length) showQuestion();
-    else endQuiz();
-  }, 1200);
-}
-
-function endQuiz(){
-  document.getElementById('quiz').innerHTML = `<h2>Klaar!</h2><p>Score: ${score} / 10</p><button onclick="startQuiz()">Nog een rondje dan?</button>`;
-}
-
-document.getElementById('startBtn').onclick = startQuiz;
+document.getElementById('startBtn').onclick=start;
 </script>
 </body>
 </html>
